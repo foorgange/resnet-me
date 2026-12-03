@@ -2,6 +2,7 @@ import argparse
 from train import train
 from model import ResNet18
 from evaluate import evaluate
+from data_loader import get_test_loader
 from utils import load_model
 import torch
 
@@ -22,8 +23,7 @@ def main():
     else:
         model = ResNet18().to(device)
         model = load_model(model, args.model_path, device)
-        from data_loader import get_loaders
-        test_loader = get_loaders(args.data_dir, batch_size=args.batch_size)[1]
+        test_loader = get_test_loader(args.data_dir, batch_size=args.batch_size)
         acc, f1 = evaluate(model, test_loader, device)
         print(f'Evaluation Accuracy: {acc:.4f}, F1-score: {f1:.4f}')
 

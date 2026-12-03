@@ -49,15 +49,18 @@ def get_loaders(root_dir, batch_size=64):
         transforms.ToTensor()
     ])
 
+    train_set = CIFAR10Dataset(data_dir, train=True, transform=train_transform)
+    train_loader = DataLoader(train_set, batch_size=batch_size, shuffle=True)
+    test_loader = get_test_loader(root_dir, batch_size)
+
+    return train_loader, test_loader
+
+
+def get_test_loader(root_dir, batch_size=64):
+    data_dir = os.path.join(root_dir, 'cifar-10-batches-py')
     test_transform = transforms.Compose([
         transforms.ToPILImage(),
         transforms.ToTensor()
     ])
-
-    train_set = CIFAR10Dataset(data_dir, train=True, transform=train_transform)
     test_set = CIFAR10Dataset(data_dir, train=False, transform=test_transform)
-
-    train_loader = DataLoader(train_set, batch_size=batch_size, shuffle=True)
-    test_loader = DataLoader(test_set, batch_size=batch_size, shuffle=False)
-
-    return train_loader, test_loader
+    return DataLoader(test_set, batch_size=batch_size, shuffle=False)

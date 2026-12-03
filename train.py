@@ -5,7 +5,7 @@ from tqdm import tqdm
 from data_loader import get_loaders
 from model import ResNet18
 from evaluate import evaluate
-import os
+from utils import save_model
 
 def train_epoch(model, loader, criterion, optimizer, device):
     model.train()
@@ -48,8 +48,7 @@ def train(root_dir, epochs=20, batch_size=64, lr=0.001, save_path='best_model.pt
 
         if test_acc > best_acc:
             best_acc = test_acc
-            torch.save(model.state_dict(), save_path)
-            print('Model saved!')
+            save_model(model, save_path)
 
 if __name__ == '__main__':
     root_dir = './datas/cifar-10-python'
