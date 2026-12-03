@@ -1,104 +1,116 @@
-# ResNet-Me: 深入学习图像识别
+<h1 align="center">ResNet-Me</h1>
 
-## 项目概述
+<p align="center">面向 CIFAR-10 的 PyTorch ResNet-18 训练与评估示例。</p>
 
-**ResNet-Me** 是一个基于 PyTorch 实现的深度残差网络（ResNet）。本项目旨在为研究人员和开发人员提供一个清晰、易于使用和修改的 ResNet 模型，用于图像分类任务。ResNet 通过引入"快捷连接"或"跳跃连接"来解决深度神经网络中的梯度消失问题，从而能够训练更深的网络并获得更高的准确率。
+<p align="center">
+  <a href="#环境要求"><img src="https://img.shields.io/badge/Python-3-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python 3"></a>
+  <a href="https://pytorch.org/"><img src="https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&amp;logo=pytorch&amp;logoColor=white" alt="PyTorch"></a>
+  <a href="https://www.cs.toronto.edu/~kriz/cifar.html"><img src="https://img.shields.io/badge/Dataset-CIFAR--10-00599C?style=flat-square" alt="CIFAR-10 数据集"></a>
+</p>
 
-该代码库实现了标准的 ResNet 架构。
+<p align="center">
+  <a href="#快速开始">快速开始</a> · <a href="#命令行参数">命令行参数</a> · <a href="#项目结构">项目结构</a> · <a href="#许可证">许可证</a>
+</p>
 
-## 主要特性
+## 项目简介
 
-- **多种 ResNet 模型**：支持 ResNet-18、ResNet-34、ResNet-50、ResNet-101 和 ResNet-152 等多种经典模型
-- **模块化设计**：代码结构清晰，易于理解和扩展，可以方便地将 ResNet 模型集成到其他项目中
-- **自定义配置**：训练过程中的超参数，如学习率、批量大小、训练周期等，均可通过配置文件或命令行参数进行调整
-- **数据增强**：训练脚本中包含了常见的数据增强策略，如随机裁剪、翻转等，以提升模型的泛化能力
-- **易于上手的训练脚本**：提供了一个完整的 `train.py` 脚本，用户只需指定数据集路径和其他参数即可开始训练
+ResNet-Me 使用 PyTorch 实现面向 32×32 彩色图像的 ResNet-18，并提供 CIFAR-10 数据加载、训练、验证和模型保存流程。模型、数据、训练和评估逻辑分别放在独立文件中，适合阅读残差网络实现或作为改造起点。
 
-## 安装
+当前命令行入口固定使用 ResNet-18，不提供 ResNet-34、ResNet-50 等变体选择。
 
-1. **克隆代码库**
+## 核心功能
 
-   ```bash
-   git clone https://github.com/foorgange/resnet-me.git
-   cd resnet-me
-   ```
+| 能力 | 说明 |
+|---|---|
+| ResNet-18 模型 | 使用 `BasicBlock` 构建四个残差阶段，默认输出 10 类分类结果 |
+| CIFAR-10 数据加载 | 读取官方 Python 批次文件，训练集包含翻转、裁剪和颜色扰动 |
+| 训练与评估 | 使用 Adam 和交叉熵训练，报告准确率与加权 F1，并保存验证准确率最高的模型 |
+| 设备选择 | 检测到 CUDA 时使用 GPU，否则自动使用 CPU |
 
-2. **创建并激活 Conda 环境（推荐）**
+## 快速开始
 
-   ```bash
-   conda create -n resnet-me python=3.8
-   conda activate resnet-me
-   ```
+### 环境要求
 
-3. **安装依赖**
+| 项目 | 要求 |
+|---|---|
+| Python | Python 3 环境；仓库未声明具体最低版本 |
+| Python 依赖 | `torch`、`torchvision`、`numpy`、`scikit-learn`、`tqdm` |
+| 数据 | CIFAR-10 Python 批次文件 |
+| GPU | 可选；无 CUDA 时使用 CPU |
 
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-   > 注意：`requirements.txt` 文件需要您根据项目中的 `import` 语句自行创建，主要应包含 `torch`、`torchvision`、`numpy` 等
-
-## 使用方法
-
-### 数据集准备
-
-请将您的图像分类数据集按照以下结构进行组织：
-
-```
-/path/to/your/dataset/
-├── train/
-│   ├── class1/
-│   │   ├── xxx.jpg
-│   │   └── ...
-│   └── class2/
-│       ├── yyy.jpg
-│       └── ...
-└── val/
-    ├── class1/
-    │   ├── zzz.jpg
-    │   └── ...
-    └── class2/
-        ├── www.jpg
-        └── ...
-```
-
-### 训练模型
-
-您可以通过运行 `train.py` 脚本来训练模型，并通过命令行参数指定不同的配置。
-
-**基本训练示例**：
+### 安装
 
 ```bash
-python train.py --data_path /path/to/your/dataset --model_name resnet50 --epochs 100 --batch_size 64 --lr 0.01
+git clone https://github.com/foorgange/resnet-me.git
+cd resnet-me
+python -m pip install torch torchvision numpy scikit-learn tqdm
 ```
 
-**可配置的命令行参数**：
+仓库未提供 `requirements.txt`，以上命令按源码中的实际依赖列出。PyTorch 的 CPU/CUDA 安装包可按需参照[官方安装说明](https://pytorch.org/get-started/locally/)选择。
 
-- `--data_path`：数据集所在的路径
-- `--model_name`：要训练的 ResNet 模型名称（例如 `resnet18`、`resnet34`、`resnet50`、`resnet101`、`resnet152`）
-- `--epochs`：训练的总轮数
-- `--batch_size`：每个批次的图像数量
-- `--lr`：初始学习率
-- `--device`：指定训练设备（例如 `cuda:0` 或 `cpu`）
-- 以及其他在 `train.py` 中定义的参数
+### 准备数据
 
-### 配置文件
+从 [CIFAR-10 官方页面](https://www.cs.toronto.edu/~kriz/cifar.html)下载 Python 版本并解压。`--data_dir` 应指向包含 `cifar-10-batches-py` 的目录，默认结构如下。
 
-您也可以直接修改 `config.py` 文件来设置默认的训练参数，这对于不希望每次都在命令行中输入大量参数的用户来说非常方便。
-
-## 文件结构
-
+```text
+datas/cifar-10-python/
+└── cifar-10-batches-py/
+    ├── data_batch_1
+    ├── data_batch_2
+    ├── data_batch_3
+    ├── data_batch_4
+    ├── data_batch_5
+    └── test_batch
 ```
+
+数据加载器读取 `data_batch_1` 至 `data_batch_5` 作为训练集，读取 `test_batch` 作为验证集与评估集。
+
+### 训练
+
+```bash
+python main.py --data_dir ./datas/cifar-10-python --epochs 20 --batch_size 64 --lr 0.001
+```
+
+训练过程会打印所用设备、每轮训练损失与准确率、验证准确率和 F1。当验证准确率超过此前最佳值时，模型会保存到 `best_model.pth`。
+
+### 评估
+
+先完成训练或提供可用的模型文件，再运行：
+
+```bash
+python main.py --mode eval --data_dir ./datas/cifar-10-python --model_path best_model.pth
+```
+
+命令会加载模型权重，并在测试集上输出 `Evaluation Accuracy` 与 `F1-score`。
+
+## 命令行参数
+
+`main.py` 当前支持以下参数：
+
+| 参数 | 说明 | 默认值 |
+|---|---|---|
+| `--mode` | 运行模式：`train` 或 `eval` | `train` |
+| `--data_dir` | 包含 `cifar-10-batches-py` 的目录 | `./datas/cifar-10-python` |
+| `--model_path` | 模型保存或加载路径 | `best_model.pth` |
+| `--epochs` | 训练轮数 | `20` |
+| `--batch_size` | 数据加载批量 | `64` |
+| `--lr` | Adam 学习率 | `0.001` |
+
+仓库没有 `config.py`；训练配置通过 `main.py` 的命令行参数传入。
+
+## 项目结构
+
+```text
 resnet-me/
-├── resnet.py          # ResNet 模型的核心实现
-├── train.py           # 训练和评估脚本
-├── config.py          # 默认配置文件
-├── utils.py           # 工具函数（例如：准确率计算、日志记录等）
-└── README.md          # 本文档
+├── main.py          # 命令行入口，选择训练或评估
+├── model.py         # BasicBlock、ResNet 与 ResNet18
+├── data_loader.py   # CIFAR-10 数据集与 DataLoader
+├── train.py         # 训练循环与最佳模型保存
+├── evaluate.py      # 准确率与加权 F1 计算
+├── utils.py         # 模型保存与加载
+└── README.md
 ```
 
-## ResNet 架构简介
+## 许可证
 
-ResNet（残差网络）的核心思想是学习残差函数。在传统的深度网络中，每一层都试图直接学习一个目标映射 `H(x)`；而在 ResNet 中，层被重新组织为学习一个残差函数 `F(x) = H(x) - x`，原始的映射则变为 `H(x) = F(x) + x`。这种设计使得网络更容易学习恒等映射，从而解决了深度网络难以训练的问题。
-
-ResNet 架构在许多计算机视觉任务中都取得了卓越的成果，包括图像分类、目标检测和图像分割等。
+仓库当前未包含 `LICENSE` 文件，也未在包元数据中声明许可证。再分发或二次使用前，请先确认授权。
